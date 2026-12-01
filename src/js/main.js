@@ -377,6 +377,86 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // --- FROZEN READY-TO-COOK: category reveal + diet filter ---
+  const rtcCards = document.querySelectorAll('.rtc-card');
+  const rtcPanels = document.querySelectorAll('.rtc-panel');
+  const rtcDietBtns = document.querySelectorAll('.rtc-diet-btn');
+  const rtcHint = document.getElementById('rtc-hint');
+
+  if (rtcCards.length && rtcPanels.length) {
+    let rtcActive = null;
+    let rtcDiet = 'all';
+
+    const rtcApply = () => {
+      rtcPanels.forEach((panel) => {
+        const isActive = panel.id === 'rtc-panel-' + rtcActive;
+        panel.classList.toggle('hidden', !isActive);
+        if (!isActive) return;
+        let visible = 0;
+        panel.querySelectorAll('.rtc-item').forEach((item) => {
+          const match = rtcDiet === 'all' || item.getAttribute('data-diet') === rtcDiet;
+          item.classList.toggle('hidden', !match);
+          if (match) visible += 1;
+        });
+        const empty = panel.querySelector('.rtc-empty');
+        if (empty) empty.classList.toggle('hidden', visible > 0);
+        const count = panel.querySelector('.rtc-count');
+        if (count) {
+          const total = panel.querySelectorAll('.rtc-item').length;
+          count.textContent = rtcDiet === 'all'
+            ? total + ' varieties'
+            : visible + ' of ' + total + ' varieties';
+        }
+      });
+
+      rtcCards.forEach((card) => {
+        const on = card.getAttribute('data-rtc') === rtcActive;
+        card.setAttribute('aria-expanded', on ? 'true' : 'false');
+        card.classList.toggle('is-active', on);
+        const indicator = card.querySelector('.rtc-indicator');
+        if (indicator) indicator.textContent = on ? '−' : '+';
+      });
+
+      if (rtcHint) rtcHint.classList.toggle('hidden', rtcActive !== null);
+    };
+
+    rtcCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        const id = card.getAttribute('data-rtc');
+        rtcActive = rtcActive === id ? null : id;
+        rtcApply();
+      });
+    });
+
+    rtcDietBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        rtcDiet = btn.getAttribute('data-diet');
+        rtcDietBtns.forEach((b) => {
+          const on = b === btn;
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          b.classList.toggle('active', on);
+          b.classList.toggle('bg-[#0a0a0a]', on);
+          b.classList.toggle('text-white', on);
+          b.classList.toggle('dark:bg-white', on);
+          b.classList.toggle('dark:text-black', on);
+          b.classList.toggle('border', !on);
+          b.classList.toggle('border-zinc-200', !on);
+          b.classList.toggle('dark:border-zinc-800', !on);
+          b.classList.toggle('text-zinc-500', !on);
+          b.classList.toggle('dark:text-zinc-400', !on);
+          b.classList.toggle('hover:bg-zinc-50', !on);
+          b.classList.toggle('dark:hover:bg-zinc-900', !on);
+        });
+        if (rtcDiet !== 'all' && !rtcActive) {
+          rtcActive = rtcCards[0].getAttribute('data-rtc');
+        }
+        rtcApply();
+      });
+    });
+
+    rtcApply();
+  }
+
   // --- PRODUCT CATALOGUE SEARCH & FILTER (catalogue.html) ---
   const catalogueSearch = document.getElementById('catalogue-search');
   const catalogueFilter = document.getElementById('catalogue-category-filter');

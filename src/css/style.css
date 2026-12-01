@@ -239,4 +239,12 @@ body {
   animation-play-state: paused;
 }
 
+/* Frozen Ready-to-Cook category cards: selected state (no layout animation) */
+.rtc-card.is-active.rtc-card {
+  border-color: #f59e0b;
+}
+.dark .rtc-card.is-active.rtc-card {
+  border-color: #f59e0b;
+}
+
 
